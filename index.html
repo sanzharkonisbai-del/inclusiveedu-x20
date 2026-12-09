@@ -85,10 +85,10 @@ const russian={
 'Менің жетістігім':'Мои успехи','Орындалған тапсырмалар осы құрылғыда сақталады.':'Выполненные задания сохраняются на этом устройстве.',
 'орындалды':'выполнено','Бүгін':'Сегодня','Жоспарда':'Запланировано','Оқу күнтізбесі':'Учебный календарь','Апталық оқу жоспарың.':'Твой план занятий на неделю.','Бүгінгі оқуды бастау →':'Начать сегодняшнее занятие →','Оқуды жалғастыру →':'Продолжить занятия →'
 };
-const kazakh=Object.fromEntries(Object.entries(russian).map(([k,v])=>[v,k]));
+const normalizedRussian=Object.fromEntries(Object.entries(russian).map(([k,v])=>[k.replace(/\s+/g,' '),v]));const kazakh=Object.fromEntries(Object.entries(normalizedRussian).map(([k,v])=>[v,k]));
 let lang='kk';try{lang=localStorage.getItem('inclusiveedu_language')==='ru'?'ru':'kk'}catch(e){}
 const button=document.querySelector('#languageBtn');
-function translateNode(node){if(node.nodeType!==Node.TEXT_NODE)return;const raw=node.nodeValue,trimmed=raw.trim();if(!trimmed)return;const dict=lang==='ru'?russian:kazakh;if(dict[trimmed]&&dict[trimmed]!==trimmed)node.nodeValue=raw.replace(trimmed,dict[trimmed])}
+function translateNode(node){if(node.nodeType!==Node.TEXT_NODE)return;const raw=node.nodeValue,trimmed=raw.trim();if(!trimmed)return;const key=trimmed.replace(/\s+/g,' '),dict=lang==='ru'?normalizedRussian:kazakh;if(dict[key]&&dict[key]!==trimmed)node.nodeValue=raw.replace(trimmed,dict[key])}
 function translateAttributes(el){['aria-label','title'].forEach(function(attr){const value=el.getAttribute(attr);if(!value)return;const dict=lang==='ru'?russian:kazakh;if(dict[value])el.setAttribute(attr,dict[value])})}
 function applyLanguage(next){lang=next;document.documentElement.lang=lang;document.title=lang==='ru'?'InclusiveEdu — учись в своём темпе':'InclusiveEdu — әр балаға өз жолы';document.querySelectorAll('body *').forEach(function(el){translateAttributes(el);el.childNodes.forEach(translateNode)});button.textContent=lang==='ru'?'Қазақша':'Русский';button.setAttribute('aria-label',lang==='ru'?'Переключить язык сайта':'Сайт тілін ауыстыру');try{localStorage.setItem('inclusiveedu_language',lang)}catch(e){}}
 button.onclick=function(){applyLanguage(lang==='ru'?'kk':'ru')};
