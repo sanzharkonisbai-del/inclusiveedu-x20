@@ -88,12 +88,12 @@ const russian={
 const kazakh=Object.fromEntries(Object.entries(russian).map(([k,v])=>[v,k]));
 let lang='kk';try{lang=localStorage.getItem('inclusiveedu_language')==='ru'?'ru':'kk'}catch(e){}
 const button=document.querySelector('#languageBtn');
-function translateNode(node){if(node.nodeType!==Node.TEXT_NODE)return;const raw=node.nodeValue,trimmed=raw.trim();if(!trimmed)return;const dict=lang==='ru'?russian:kazakh;if(dict[trimmed])node.nodeValue=raw.replace(trimmed,dict[trimmed])}
+function translateNode(node){if(node.nodeType!==Node.TEXT_NODE)return;const raw=node.nodeValue,trimmed=raw.trim();if(!trimmed)return;const dict=lang==='ru'?russian:kazakh;if(dict[trimmed]&&dict[trimmed]!==trimmed)node.nodeValue=raw.replace(trimmed,dict[trimmed])}
 function translateAttributes(el){['aria-label','title'].forEach(function(attr){const value=el.getAttribute(attr);if(!value)return;const dict=lang==='ru'?russian:kazakh;if(dict[value])el.setAttribute(attr,dict[value])})}
 function applyLanguage(next){lang=next;document.documentElement.lang=lang;document.title=lang==='ru'?'InclusiveEdu — учись в своём темпе':'InclusiveEdu — әр балаға өз жолы';document.querySelectorAll('body *').forEach(function(el){translateAttributes(el);el.childNodes.forEach(translateNode)});button.textContent=lang==='ru'?'Қазақша':'Русский';button.setAttribute('aria-label',lang==='ru'?'Переключить язык сайта':'Сайт тілін ауыстыру');try{localStorage.setItem('inclusiveedu_language',lang)}catch(e){}}
 button.onclick=function(){applyLanguage(lang==='ru'?'kk':'ru')};
-const observer=new MutationObserver(function(records){records.forEach(function(record){if(record.type==='characterData')translateNode(record.target);record.addedNodes&&record.addedNodes.forEach(function(node){if(node.nodeType===Node.TEXT_NODE)translateNode(node);else if(node.nodeType===Node.ELEMENT_NODE){translateAttributes(node);node.querySelectorAll('*').forEach(translateAttributes);const walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);let textNode;while(textNode=walker.nextNode())translateNode(textNode)}})})});
-observer.observe(document.body,{subtree:true,childList:true,characterData:true});
+const observer=new MutationObserver(function(records){records.forEach(function(record){record.addedNodes&&record.addedNodes.forEach(function(node){if(node.nodeType===Node.TEXT_NODE)translateNode(node);else if(node.nodeType===Node.ELEMENT_NODE){translateAttributes(node);node.querySelectorAll('*').forEach(translateAttributes);const walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);let textNode;while(textNode=walker.nextNode())translateNode(textNode)}})})});
+observer.observe(document.body,{subtree:true,childList:true});
 applyLanguage(lang);
 })();
 </script></body></html>
